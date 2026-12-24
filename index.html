@@ -42,7 +42,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const id = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2,"0")).join("");
 
 let memory = {};
-const load = () => { try { return JSON.parse(localStorage.ramita) || memory } catch { return memory } };
+const load = () => {
+  let d, changed = false;
+  try { d = JSON.parse(localStorage.ramita) || memory } catch { d = memory }
+  for (const t of Object.values(d)) t.gifts.forEach((g, i) => { if (!g.id) { g.id = i + 1; g.token = id(); g.reply = ""; changed = true } });
+  if (changed) save(d);
+  return d;
+};
 const save = d => { memory = d; try { localStorage.ramita = JSON.stringify(d) } catch {} };
 
 const demo = {
